@@ -1,0 +1,12 @@
+{% extends "index.html" %}
+
+{% block content %}
+<header class="diary-heading">
+    <h1>Дневник курса Flask</h1>
+    <p>Войдите, чтобы просматривать прогресс курса и добавлять записи в дневник.</p>
+    <div class="auth-actions">
+        <a class="action" href="{{ url_for('register') }}">Регистрация</a>
+        <a class="action action-secondary" href="{{ url_for('login') }}">Вход</a>
+    </div>
+</header>
+{% endblock %}

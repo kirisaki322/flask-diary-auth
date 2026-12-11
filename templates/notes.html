@@ -1,0 +1,40 @@
+{% extends "index.html" %}
+
+{% block title %}Дневник программиста · Flask{% endblock %}
+
+{% block content %}
+<header class="diary-heading">
+    <h1>Дневник программиста</h1>
+    <p>Записывайте, что удалось сделать и что стоит проверить дальше.</p>
+</header>
+
+<div class="diary-layout">
+    <section class="note-panel" aria-labelledby="new-note">
+        <h2 id="new-note">Новая запись</h2>
+        <form action="{{ url_for('diary') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+            <label for="title">Заголовок</label>
+            <input id="title" name="title" value="{{ title }}" maxlength="120" required>
+            <label for="subtitle">Подзаголовок <span class="optional">(необязательно)</span></label>
+            <input id="subtitle" name="subtitle" value="{{ subtitle }}" maxlength="180">
+            <label for="text">Текст записи</label>
+            <textarea id="text" name="text" rows="6" maxlength="4000" required>{{ text }}</textarea>
+            <button type="submit">Добавить запись</button>
+        </form>
+    </section>
+
+    <section class="note-list" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">Записи</h2>
+        {% for note in entries %}
+        <article class="note-panel note-entry">
+            <h3>{{ note.title }}</h3>
+            {% if note.subtitle %}<p class="note-subtitle">{{ note.subtitle }}</p>{% endif %}
+            <p>{{ note.text }}</p>
+        </article>
+        {% else %}
+        <p>Записей пока нет.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

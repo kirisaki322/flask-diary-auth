@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Дневник курса · Flask{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main>
+        <nav class="site-nav" aria-label="Основное меню">
+            {% if g.user %}
+                <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Прогресс курса</a>
+                <a href="{{ url_for('diary') }}"{% if request.endpoint == 'diary' %} aria-current="page"{% endif %}>Дневник программиста</a>
+                <form action="{{ url_for('logout') }}" method="post" class="logout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <span>{{ g.user.username }}</span>
+                    <button type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Дневник курса</a>
+            {% endif %}
+        </nav>
+        {% block content %}
+        <header class="intro">
+            <div class="intro-copy">
+                <h1>Дневник курса Flask</h1>
+                <p>Прогресс практических занятий, домашние задания и заметки по темам.</p>
+            </div>
+            <figure>
+                <img src="{{ url_for('static', filename='saturn.jpg') }}" width="1800" height="1011"
+                     alt="Подсвеченные Солнцем кольца Сатурна на снимке «Кассини»">
+                <figcaption><a href="https://science.nasa.gov/svs/the-day-the-earth-smiled-101/">Снимок «Кассини» · NASA / JPL-Caltech / Space Science Institute</a></figcaption>
+            </figure>
+        </header>
+        <section aria-labelledby="progress-heading">
+            <h2 id="progress-heading">Прогресс по темам</h2>
+            <div class="table-scroll" role="region" aria-label="Таблица прогресса по восьми темам" tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for topic in topics %}
+                            <th scope="col"{% if loop.index <= progress_rows[0][1] | length %} class="is-filled"{% endif %}>{{ topic }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for label, values in progress_rows %}
+                        {% set row_number = loop.index %}
+                        <tr>
+                            {% for topic in topics %}
+                            <td aria-describedby="metric-{{ row_number }}">
+                                {% if loop.first %}<span class="metric" id="metric-{{ row_number }}">{{ label }}</span>{% endif %}
+                                {% if loop.index0 < values | length %}
+                                    {% if row_number <= 2 %}<strong>{{ values[loop.index0] }}</strong>
+                                    {% else %}{{ values[loop.index0] }}{% endif %}
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endblock %}
+    </main>
+</body>
+</html>
